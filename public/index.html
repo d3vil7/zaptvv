@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ZAPTV</title>
+    <meta name="description" content="Stop scrolling. Start zapping. 24/7 synchronized internet television.">
+    <link rel="stylesheet" href="/style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;700&display=swap">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+</head>
+<body>
+    <div id="player"></div>
+
+    <canvas id="static-noise" class="static-noise" aria-hidden="true"></canvas>
+
+    <div class="smpte" id="smpte" aria-hidden="true">
+        <div class="bar bar-1"></div>
+        <div class="bar bar-2"></div>
+        <div class="bar bar-3"></div>
+        <div class="bar bar-4"></div>
+        <div class="bar bar-5"></div>
+        <div class="bar bar-6"></div>
+        <div class="bar bar-7"></div>
+    </div>
+
+    <div class="power-screen"></div>
+
+    <div class="volume-steps" id="volume-steps" aria-hidden="true">
+        <div class="wrapper">
+            <div class="text" id="volume-text">VOLUME 70</div>
+            <div class="steps" id="volume-bars"></div>
+        </div>
+    </div>
+
+    <div class="guide">
+        <div class="bg"></div>
+        <div class="wrapper">
+            <div class="close" onclick="toggleGuide()" title="Close Guide (Space / Esc)">
+                <img src="/img/x.svg" alt="Close">
+            </div>
+            <div class="content"></div>
+        </div>
+    </div>
+
+    <div class="info">
+        <div class="bg"></div>
+        <div class="wrapper">
+            <div class="close" onclick="toggleInfo()" title="Close Settings (I / Esc)">
+                <img src="/img/x.svg" alt="Close">
+            </div>
+            <div class="content">
+                <div class="section">
+                    <div class="title">Settings</div>
+
+                    <div class="settings-item" onclick="toggleDisplayChannelName()">
+                        <input type="checkbox" class="checkbox" id="display-channel-name-checkbox">
+                        <label>show channel name</label>
+                        <div class="switch">
+                            <div class="k"></div>
+                        </div>
+                    </div>
+
+                    <div class="settings-item" onclick="toggleShowCaptions()">
+                        <input type="checkbox" class="checkbox" id="show-captions-checkbox">
+                        <label>show subtitles (CC)</label>
+                        <div class="switch">
+                            <div class="k"></div>
+                        </div>
+                    </div>
+
+                    <div class="settings-item settings-item-stack">
+                        <div class="settings-row-top">
+                            <label for="subtitle-lang-select">subtitle language</label>
+                            <select id="subtitle-lang-select" class="settings-select" onchange="setSubtitleLanguage(this.value)">
+                            </select>
+                        </div>
+                        <div class="settings-row-top" style="margin-top: 0.65rem;">
+                            <label for="subtitle-size-select">subtitle size</label>
+                            <select id="subtitle-size-select" class="settings-select" onchange="setSubtitleFontSize(this.value)">
+                                <option value="-1">Small</option>
+                                <option value="0">Normal</option>
+                                <option value="1">Large</option>
+                                <option value="2">Extra Large</option>
+                            </select>
+                        </div>
+                        <div class="subtitle-status-note" id="settings-subtitle-status">Subtitles: Off</div>
+                    </div>
+
+                    <div class="settings-item" onclick="toggleShowTitle()">
+                        <input type="checkbox" class="checkbox" id="show-title-checkbox">
+                        <label>show video title</label>
+                        <div class="switch">
+                            <div class="k"></div>
+                        </div>
+                    </div>
+
+                    <div class="settings-item" onclick="toggleShowStatic()">
+                        <input type="checkbox" class="checkbox" id="show-static-checkbox">
+                        <label>channel static effect</label>
+                        <div class="switch">
+                            <div class="k"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <div class="title">Broadcast</div>
+                    <div class="text">
+                        <div id="broadcast-source-label" style="margin-bottom: 0.8rem; color: #444; font-size: 0.9rem;">
+                            Official 40-Channel Network
+                        </div>
+                        <a href="/studio" class="btn-studio">Open ZAPTV Studio</a>
+                        <a href="/@demo" id="network-switch-link" class="btn-secondary">Try @demo Custom Network</a>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <div class="title">Shortcuts</div>
+                    <div class="shortcuts-grid">
+                        <div><span>↑ / ↓</span> Channel +/-</div>
+                        <div><span>← / →</span> Volume -/+</div>
+                        <div><span>0-9</span> Direct Tune</div>
+                        <div><span>M</span> Mute / Unmute</div>
+                        <div><span>C</span> Subtitles On/Off</div>
+                        <div><span>L</span> Subtitle Lang</div>
+                        <div><span>SPACE</span> Guide</div>
+                        <div><span>I</span> Settings</div>
+                        <div><span>F</span> Fullscreen</div>
+                        <div><span>SHIFT</span> Hide Remote</div>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <div class="terms-notice">
+                        <a href="/studio">Studio</a>
+                        •
+                        <a href="/studio/terms">Terms of Service</a>
+                        •
+                        <a href="/studio/privacy">Privacy Policy</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="control">
+        <div class="t-1">
+            <div class="wrapper w">
+                <div class="button min power-button" onclick="togglePower()" title="Power">
+                    <img src="/img/power.svg" alt="Power">
+                </div>
+                <div class="button min" onclick="toggleGuide()" title="Channel Guide (Space)">
+                    <div class="notify notify-new-channel"></div>
+                    <img src="/img/book-open.svg" alt="Guide">
+                </div>
+                <div class="button" onclick="toggleControl()" title="Minimize / Restore Remote (Shift)">
+                    <img class="minimizeImg" src="/img/minimize-2.svg" alt="Minimize">
+                </div>
+            </div>
+            <div class="wrapper w">
+                <div class="long-button">
+                    <div class="button min" onclick="changeVolume(5)" title="Volume Up (→ / +)">
+                        <img src="/img/plus.svg" alt="Vol+">
+                    </div>
+                    <div class="button min" onclick="changeVolume(-5)" title="Volume Down (← / -)">
+                        <img src="/img/minus.svg" alt="Vol-">
+                    </div>
+                </div>
+                <div class="middle-buttons">
+                    <div class="button min" onclick="toggleMute()" title="Mute / Unmute (M)">
+                        <img class="muteIcon" src="/img/volume-x.svg" alt="Mute">
+                    </div>
+                    <div class="button min" onclick="toggleInfo()" title="Settings (I)">
+                        <img src="/img/settings.svg" alt="Settings">
+                    </div>
+                </div>
+                <div class="long-button">
+                    <div class="button min" onclick="switchChannel(1)" title="Channel Up (↑)">
+                        <img src="/img/chevron-up.svg" alt="Ch+">
+                    </div>
+                    <div class="button min" onclick="switchChannel(-1)" title="Channel Down (↓)">
+                        <img src="/img/chevron-down.svg" alt="Ch-">
+                    </div>
+                </div>
+            </div>
+            <div class="wrapper w">
+                <div class="button min cc-button" id="remote-cc-btn" onclick="toggleShowCaptions()" title="Toggle Subtitles (C)">
+                    CC
+                </div>
+                <div class="langElement min" id="remote-lang-btn" onclick="toggleSubtitlePopover(event)" title="Subtitle Language (L)">
+                    <div class="text" id="remote-lang-text">中文 ▾</div>
+                </div>
+            </div>
+            <div class="wrapper">
+                <div class="videoIdElement min" title="Copy YouTube URL">
+                    <div class="text">UNSTARTED</div>
+                </div>
+                <div class="button min" onclick="toggleFullScreen()" title="Fullscreen (F)">
+                    <img class="full-screen-icon" src="/img/maximize.svg" alt="Fullscreen">
+                </div>
+            </div>
+        </div>
+
+        <div class="t-2">
+            <div class="wrapper">
+                <div class="button" onclick="numberInput(1)">1</div>
+                <div class="button" onclick="numberInput(2)">2</div>
+                <div class="button" onclick="numberInput(3)">3</div>
+            </div>
+            <div class="wrapper">
+                <div class="button" onclick="numberInput(4)">4</div>
+                <div class="button" onclick="numberInput(5)">5</div>
+                <div class="button" onclick="numberInput(6)">6</div>
+            </div>
+            <div class="wrapper">
+                <div class="button" onclick="numberInput(7)">7</div>
+                <div class="button" onclick="numberInput(8)">8</div>
+                <div class="button" onclick="numberInput(9)">9</div>
+            </div>
+            <div class="wrapper">
+                <div class="button" onclick="recallChannel()" title="Previous Channel">
+                    <img src="/img/corner-up-left.svg" alt="Recall">
+                </div>
+                <div class="button" onclick="numberInput(0)">0</div>
+                <div class="button" onclick="goToChannel()" title="Enter Channel">
+                    <img src="/img/corner-up-right.svg" alt="Enter">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="cc-popover" id="cc-popover" aria-hidden="true">
+        <div class="cc-popover-header">
+            <div class="cc-popover-title">SUBTITLES</div>
+            <button type="button" class="cc-toggle-pill" id="popover-cc-toggle" onclick="toggleShowCaptions()">OFF</button>
+        </div>
+        <div class="cc-track-status" id="popover-subtitle-status">Subtitles off</div>
+        <div class="cc-lang-list" id="popover-lang-list"></div>
+        <div class="cc-size-bar">
+            <span class="cc-size-label">SIZE</span>
+            <div class="cc-size-btns" id="popover-size-btns">
+                <button type="button" data-size="-1" onclick="setSubtitleFontSize(-1)">S</button>
+                <button type="button" data-size="0" onclick="setSubtitleFontSize(0)">M</button>
+                <button type="button" data-size="1" onclick="setSubtitleFontSize(1)">L</button>
+                <button type="button" data-size="2" onclick="setSubtitleFontSize(2)">XL</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="channel-name">CH 01</div>
+
+    <script src="/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ZAPTV STUDIO</title>
+    <meta name="description" content="Create and broadcast your own synchronized YouTube TV channels on ZAPTV.">
+    <link rel="stylesheet" href="/studio/style.css">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+</head>
+<body>
+    <!-- AUTH VIEW -->
+    <div class="app app-auth" id="view-auth">
+        <div class="wrapper wrapper-center" style="min-height: 82vh;">
+            <div style="text-align: center; margin-bottom: 0.4rem;">
+                <a href="/" style="text-decoration: none; color: #000; font-weight: 800; letter-spacing: 0.08em; font-size: 1.1rem;">ZAPTV STUDIO</a>
+                <div style="color: #666; font-size: 0.85rem; margin-top: 0.25rem;">Stop scrolling. Start zapping. Build your 24/7 TV network.</div>
+            </div>
+
+            <!-- LOGIN FORM -->
+            <div class="auth-form shadow" id="auth-login-box">
+                <div class="item">
+                    <div class="header">Welcome Back</div>
+                </div>
+                <div class="error" id="login-error"></div>
+                <div class="item">
+                    <label for="login-username">Username</label>
+                    <input type="text" id="login-username" placeholder="Username (try: demo)" maxlength="32" autocomplete="username">
+                </div>
+                <div class="item">
+                    <label for="login-password">Password</label>
+                    <input type="password" id="login-password" placeholder="Password (try: demo1234)" autocomplete="current-password">
+                </div>
+                <div class="item">
+                    <button type="button" id="btn-login" onclick="handleLogin()">Login</button>
+                </div>
+                <div class="seperator"></div>
+                <div class="item">
+                    <button type="button" class="button-text" onclick="toggleAuthForm('signup')">Don't have an account? Sign up.</button>
+                </div>
+            </div>
+
+            <!-- SIGNUP FORM -->
+            <div class="auth-form shadow" id="auth-signup-box" style="display: none;">
+                <div class="item">
+                    <div class="header">Create an account</div>
+                </div>
+                <div class="error" id="signup-error"></div>
+                <div class="item">
+                    <label for="signup-handle">Username (@handle)</label>
+                    <input type="text" id="signup-handle" placeholder="e.g. retrocinema" maxlength="32" autocomplete="username">
+                </div>
+                <div class="item">
+                    <label for="signup-email">Email</label>
+                    <input type="email" id="signup-email" placeholder="you@example.com" autocomplete="email">
+                </div>
+                <div class="item">
+                    <label for="signup-password">Password</label>
+                    <input type="password" id="signup-password" placeholder="At least 6 characters" autocomplete="new-password">
+                </div>
+                <div class="item" id="signup-invite-row" style="display: none;">
+                    <label for="signup-invite">Invite Code</label>
+                    <input type="text" id="signup-invite" placeholder="XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX">
+                </div>
+                <div class="item">
+                    <button type="button" id="btn-signup" onclick="handleSignup()">Create Account</button>
+                </div>
+                <div class="seperator"></div>
+                <div class="item">
+                    <button type="button" class="button-text" onclick="toggleAuthForm('login')">Already have an account? Sign in.</button>
+                </div>
+            </div>
+
+            <div class="terms-notice">
+                <a href="/">Watch Official TV</a>
+                •
+                <a href="/studio/terms">Terms of Service</a>
+                •
+                <a href="/studio/privacy">Privacy Policy</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- CHANNELS GRID VIEW -->
+    <div class="app app-channels" id="view-channels">
+        <div class="wrapper">
+            <div class="top-bar">
+                <div>
+                    <div class="header" style="margin-bottom: 0.2rem;">Your Channels</div>
+                    <div class="subnote" id="channels-handle-subtitle">@handle</div>
+                </div>
+                <a class="pill-link" id="watch-live-top" href="/" target="_blank" rel="noopener">
+                    <img src="/studio/icons/tv.svg" alt="TV">
+                    <span>Watch Live</span>
+                </a>
+            </div>
+            <div class="content" id="channels-grid"></div>
+        </div>
+    </div>
+
+    <!-- SINGLE CHANNEL DETAIL VIEW -->
+    <div class="app app-channel-detail" id="view-channel-detail">
+        <div class="wrapper">
+            <div class="channel-full">
+                <div class="header shadow">
+                    <div class="left">
+                        <button type="button" class="button-icon" onclick="openApp('channels')" title="Back to Channels">
+                            <img src="/studio/icons/arrow-left.svg" alt="Back">
+                        </button>
+                        <div class="name" id="detail-channel-title">CH 01</div>
+                    </div>
+                    <div class="actions">
+                        <button type="button" class="button-icon" onclick="toggleChannelMenu(event)" title="Channel Options">
+                            <img src="/studio/icons/more-vertical.svg" alt="Menu">
+                        </button>
+                        <div class="channel-menu shadow" id="channel-menu">
+                            <button type="button" class="button" onclick="openAddSourceModal()">
+                                <img src="/studio/icons/search.svg" alt="">
+                                <span>Add Creator Source</span>
+                            </button>
+                            <button type="button" class="button" onclick="openAddVideoModal()">
+                                <img src="/studio/icons/plus.svg" alt="">
+                                <span>Add Video URL / ID</span>
+                            </button>
+                            <button type="button" class="button" onclick="openRenameChannelModal()">
+                                <img src="/studio/icons/edit-2.svg" alt="">
+                                <span>Edit Channel</span>
+                            </button>
+                            <button type="button" class="button" style="color: var(--red);" onclick="handleDeleteChannel()">
+                                <img src="/studio/icons/trash-2.svg" alt="">
+                                <span>Delete Channel</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="detail-toolbar">
+                    <button type="button" onclick="openAddSourceModal()">+ Add Creator Source</button>
+                    <button type="button" class="button-secondary" onclick="openAddVideoModal()">+ Add Video URL</button>
+                </div>
+
+                <div class="section-label">Creator Sources (<span id="detail-source-count">0</span>)</div>
+                <div class="sources" id="detail-sources-list"></div>
+
+                <div class="section-label" style="margin-top: 1.6rem;">Broadcast Video Pool (<span id="detail-video-count">0</span>)</div>
+                <div class="sources" id="detail-videos-list"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- NETWORK OVERVIEW / LIVE SCHEDULE VIEW -->
+    <div class="app app-analytics" id="view-analytics">
+        <div class="wrapper">
+            <div class="header">Broadcast Overview</div>
+            <div class="stats-grid" id="overview-stats"></div>
+            <div class="section-label" style="width: 100%; margin-top: 0.8rem;">On Air Right Now</div>
+            <div class="sources" id="on-air-list" style="width: 100%;"></div>
+        </div>
+    </div>
+
+    <!-- PROFILE VIEW -->
+    <div class="app app-profile" id="view-profile">
+        <div class="wrapper" style="max-width: var(--max-width-narrow);">
+            <div class="header">Profile & Broadcast Link</div>
+            <div class="items">
+                <div class="item">
+                    <label>Your Public TV URL</label>
+                    <div class="url">
+                        <span id="profile-public-url" style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;"></span>
+                        <button type="button" style="width: auto; height: 2.6rem; line-height: 2.6rem; border-radius: 2rem;" onclick="copyPublicUrl(this)">COPY</button>
+                    </div>
+                </div>
+
+                <div class="item">
+                    <label for="profile-display-name">Network Display Name</label>
+                    <input type="text" id="profile-display-name" maxlength="48">
+                </div>
+
+                <div class="item">
+                    <label for="profile-new-password">New Password (optional)</label>
+                    <input type="password" id="profile-new-password" placeholder="Leave blank to keep current password">
+                </div>
+
+                <div class="item">
+                    <button type="button" onclick="handleSaveProfile(this)">Save Changes</button>
+                </div>
+
+                <div class="seperator"></div>
+
+                <div class="item">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.6rem;">
+                        <label style="margin: 0; width: auto; font-weight: 700;">Invite Codes</label>
+                        <button type="button" class="button-secondary" style="width: auto; height: 2.4rem; line-height: 2.4rem; padding: 0 1rem;" onclick="handleGenerateInvite()">+ Generate</button>
+                    </div>
+                    <div class="invites" id="profile-invites-list"></div>
+                </div>
+
+                <div class="seperator"></div>
+
+                <div class="item">
+                    <button type="button" class="button-danger" onclick="handleLogout()">Log Out</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- BOTTOM FLOATING NAVIGATION DOCK -->
+    <div class="nav shadow" id="studio-nav">
+        <div class="items">
+            <div class="item" id="nav-home" onclick="watchMyBroadcast()" title="Watch Your Live TV">
+                <img src="/studio/icons/home.svg" alt="Home">
+            </div>
+            <div class="item item-selected" id="nav-channels" onclick="openApp('channels')" title="Channels">
+                <img src="/studio/icons/layers.svg" alt="Channels">
+            </div>
+            <div class="item item-center" id="nav-plus" onclick="handlePlusButton()" title="New Channel / Add Content">
+                <img src="/studio/icons/plus.svg" alt="Add">
+            </div>
+            <div class="item" id="nav-analytics" onclick="openApp('analytics')" title="On-Air Schedule Overview">
+                <img src="/studio/icons/bar-chart-2.svg" alt="Overview">
+            </div>
+            <div class="item" id="nav-profile" onclick="openApp('profile')" title="Profile & Share Link">
+                <img src="/studio/icons/user.svg" alt="Profile">
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: CREATE / EDIT CHANNEL -->
+    <div class="modal" id="modal-channel">
+        <div class="bg" onclick="closeModal('modal-channel')"></div>
+        <div class="box shadow">
+            <div class="header">
+                <span id="modal-channel-heading">New Channel</span>
+                <div class="icon" onclick="closeModal('modal-channel')">
+                    <img src="/studio/icons/x.svg" alt="Close">
+                </div>
+            </div>
+            <div class="content">
+                <div class="error" id="modal-channel-error"></div>
+                <div>
+                    <label for="input-channel-name">Channel Name</label>
+                    <input type="text" id="input-channel-name" placeholder="e.g. sci-fi classics" maxlength="48">
+                </div>
+                <div>
+                    <label for="input-channel-ratio">Aspect Ratio</label>
+                    <select id="input-channel-ratio">
+                        <option value="1.778">16:9 Widescreen (1.778)</option>
+                        <option value="1.333">4:3 Classic CRT (1.333)</option>
+                    </select>
+                </div>
+                <button type="button" id="btn-save-channel" onclick="submitChannelModal()">Create Channel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: SEARCH & ADD YOUTUBE CREATOR SOURCE -->
+    <div class="modal" id="modal-source">
+        <div class="bg" onclick="closeModal('modal-source')"></div>
+        <div class="box shadow" style="max-height: 85vh; overflow-y: auto;">
+            <div class="header">
+                <span>Add Creator Source</span>
+                <div class="icon" onclick="closeModal('modal-source')">
+                    <img src="/studio/icons/x.svg" alt="Close">
+                </div>
+            </div>
+            <div class="content">
+                <div style="display: flex; gap: 0.5rem;">
+                    <input type="text" id="input-source-query" placeholder="Topic, UC... channel ID, or @handle" onkeydown="if(event.key==='Enter') searchSources()">
+                    <button type="button" style="width: auto; padding: 0 1.3rem;" onclick="searchSources()">Search</button>
+                </div>
+                <div class="subnote" id="source-search-hint">
+                    Browse built-in curated ZAPTV creators or paste any YouTube Channel ID (UC...).
+                </div>
+                <div class="search-source-results" id="source-search-results" style="display: flex;"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: ADD SINGLE YOUTUBE VIDEO URL / ID -->
+    <div class="modal" id="modal-video">
+        <div class="bg" onclick="closeModal('modal-video')"></div>
+        <div class="box shadow">
+            <div class="header">
+                <span>Add YouTube Video</span>
+                <div class="icon" onclick="closeModal('modal-video')">
+                    <img src="/studio/icons/x.svg" alt="Close">
+                </div>
+            </div>
+            <div class="content">
+                <div class="error" id="modal-video-error"></div>
+                <div>
+                    <label for="input-video-url">YouTube Video URL or 11-char ID</label>
+                    <input type="text" id="input-video-url" placeholder="https://www.youtube.com/watch?v=2KhKlHNlP4Y">
+                </div>
+                <div>
+                    <label for="input-video-duration">Duration in seconds (auto-detected if left blank)</label>
+                    <input type="number" id="input-video-duration" placeholder="Auto-detect via YouTube player" min="15" max="86400">
+                </div>
+                <button type="button" id="btn-add-video" onclick="submitAddVideo()">Add Video to Schedule</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hidden YouTube probe container for zero-API-key client-side duration detection -->
+    <div id="yt-duration-probe" style="position: fixed; width: 1px; height: 1px; opacity: 0; pointer-events: none; bottom: 0; left: 0;"></div>
+
+    <script src="/studio/main.js"></script>
+</body>
+</html>

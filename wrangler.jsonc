@@ -1,0 +1,25 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "zaptvv",
+  "main": "src/index.ts",
+  "compatibility_date": "2025-03-01",
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "zaptv-db",
+      "database_id": "f7cc9d5d-0f80-4b62-accd-df288cd681b7",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "triggers": {
+    "crons": ["0 */6 * * *"]
+  },
+  "vars": {
+    "INVITE_REQUIRED": "false",
+    "SCHEDULE_CACHE_SECONDS": "30"
+  }
+}

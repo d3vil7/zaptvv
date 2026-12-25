@@ -1,0 +1,18 @@
+{
+  "name": "zaptvv",
+  "version": "1.0.0",
+  "private": true,
+  "description": "ZAPTV - Stop scrolling. Start zapping. 24/7 synchronized internet television on Cloudflare Free Tier.",
+  "scripts": {
+    "dev": "wrangler dev --port 8787",
+    "db:migrate:local": "CI=1 wrangler d1 migrations apply zaptv-db --local",
+    "db:migrate:remote": "CI=1 wrangler d1 migrations apply zaptv-db --remote",
+    "deploy": "wrangler deploy",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20250310.0",
+    "typescript": "^5.8.2",
+    "wrangler": "^4.4.0"
+  }
+}
